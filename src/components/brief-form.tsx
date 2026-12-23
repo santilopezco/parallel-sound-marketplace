@@ -10,6 +10,7 @@ const NEEDS: Record<string, string> = {
   alquilar: "Alquilar para una fecha",
   grabar: "Grabar o producir música",
   capacitar: "Capacitar a mi equipo",
+  visitar: "Visitar la tienda en Bogotá",
   otro: "Otra cosa",
 };
 const SPACES: Record<string, string> = {
@@ -71,8 +72,8 @@ export function BriefForm({ subject, need }: { subject?: string; need?: string }
       <label className={label}>Ciudad
         <input name="city" required autoComplete="address-level2" className="field font-normal" />
       </label>
-      {needNow === "alquilar" && (
-        <label className={`${label} sm:col-span-2`}>Fecha del evento<input name="date" type="date" className="field font-normal" /></label>
+      {(needNow === "alquilar" || needNow === "visitar") && (
+        <label className={`${label} sm:col-span-2`}>{needNow === "visitar" ? "Día de la visita" : "Fecha del evento"}<input name="date" type="date" className="field font-normal" /></label>
       )}
       <label className={`${label} sm:col-span-2`}>Cuéntanos más (opcional)
         <textarea name="detail" rows={3} maxLength={1200} placeholder="Medidas del lugar, qué equipos tienes hoy, qué no te gusta de cómo suena" className="field font-normal" />

@@ -15,7 +15,7 @@ export function SiteFooter() {
         </div>
         <ul>{LINKS.map(([href, label]) => <li key={href}><Link href={href} className="inline-flex min-h-10 items-center text-haze hover:text-white hover:underline">{label}</Link></li>)}</ul>
       </div>
-      <p className="mx-auto max-w-7xl px-4 pb-8 text-sm text-haze sm:px-6">Parallel Sound, Colombia</p>
+      <p className="mx-auto max-w-7xl px-4 pb-8 text-sm text-haze sm:px-6">Parallel Sound. Tienda con atención al público en Bogotá, Colombia</p>
     </footer>
   );
 }

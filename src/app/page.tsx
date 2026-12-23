@@ -93,6 +93,16 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="bg-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_auto]">
+          <div>
+            <h2 className="text-3xl sm:text-4xl">Ven a nuestra tienda en Bogotá</h2>
+            <p className="mt-3 max-w-2xl text-lg text-muted">Trae las medidas o unas fotos de tu espacio y habla con un asesor antes de decidir.</p>
+          </div>
+          <Link href="/contacto?necesito=visitar" className="btn btn-main">Agendar una visita</Link>
+        </div>
+      </section>
+
       <section className="on-ink bg-ink text-white">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
