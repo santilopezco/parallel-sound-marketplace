@@ -1,103 +1,69 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useState } from "react";
 import { useCart } from "./cart-provider";
 import { formatCOP, rentalDays } from "@/lib/format";
 
-const btn =
-  "inline-flex items-center justify-center rounded-full bg-gradient-to-r from-rose-500 to-blue-600 px-6 py-3 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
-
-function Added() {
+function Added({ show }: { show: boolean }) {
   return (
-    <p className="text-sm text-emerald-400">
-      ✓ Agregado. <Link href="/carrito" className="underline">Ver carrito</Link>
+    <p role="status" className="font-semibold">
+      {show && <>Agregado. <Link href="/carrito" className="link">Ver carrito</Link></>}
     </p>
   );
 }
 
-/** Compra de equipos o sonidos digitales. */
-export function AddToCart({ productId, digital, stock }: { productId: string; digital?: boolean; stock?: number }) {
-  const { addItem } = useCart();
+export function AddToCart({ productId, digital, stock, compact }: { productId: string; digital?: boolean; stock?: number; compact?: boolean }) {
+  const { addItem, items } = useCart();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const soldOut = !digital && stock !== undefined && stock < 1;
+  const inCart = digital && items.some((i) => i.productId === productId);
+
+  if (inCart) return <Link href="/carrito" className={`btn btn-line ${compact ? "" : "w-full"}`}>Ver en el carrito</Link>;
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-2">
+      <div className="flex gap-3">
         {!digital && (
-          <label className="flex items-center gap-2 text-sm text-white/70">
-            Cantidad
-            <input
-              type="number"
-              min={1}
-              max={stock}
-              value={qty}
-              onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-              className="w-20 rounded-lg border border-white/15 bg-black px-3 py-2 text-white"
-            />
-          </label>
+          <input type="number" min={1} max={stock} value={qty} aria-label="Cantidad"
+            onChange={(e) => setQty(Math.min(stock ?? 99, Math.max(1, Math.floor(Number(e.target.value)) || 1)))} className="field !w-20" />
         )}
-        <button
-          className={btn}
-          disabled={soldOut}
-          onClick={() => {
-            addItem({ kind: "sale", productId, quantity: digital ? 1 : qty });
-            setAdded(true);
-          }}
-        >
-          {soldOut ? "Agotado" : digital ? "Comprar y descargar" : "Agregar al carrito"}
+        <button className="btn btn-main flex-1" disabled={soldOut} onClick={() => { addItem({ kind: "sale", productId, quantity: digital ? 1 : qty }); setAdded(true); }}>
+          {soldOut ? "Agotado" : "Agregar al carrito"}
         </button>
       </div>
-      {added && <Added />}
+      {!compact && <Added show={added} />}
     </div>
   );
 }
 
-/** Reserva de alquiler por fechas. */
 export function RentalBooking({ productId, pricePerDay }: { productId: string; pricePerDay: number }) {
   const { addItem } = useCart();
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const days = start && end ? rentalDays(start, end) : 0;
-  const input = "rounded-lg border border-white/15 bg-black px-3 py-2 text-white [color-scheme:dark]";
+  const today = (e: React.FocusEvent<HTMLInputElement>) => { e.currentTarget.min = start && e.currentTarget.name === "end" ? start : new Date().toLocaleDateString("en-CA"); };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 text-sm text-white/70">
-          Desde
-          <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={input} />
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <label className="grid gap-1.5 text-[0.95rem] font-semibold">Desde
+          <input name="start" type="date" value={start} onFocus={today} onChange={(e) => { setStart(e.target.value); if (!end || end < e.target.value) setEnd(e.target.value); setAdded(false); }} className="field font-normal" />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-white/70">
-          Hasta
-          <input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} className={input} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm text-white/70">
-          Unidades
-          <input type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} className={input} />
+        <label className="grid gap-1.5 text-[0.95rem] font-semibold">Hasta
+          <input name="end" type="date" value={end} min={start} onFocus={today} onChange={(e) => { setEnd(e.target.value); setAdded(false); }} className="field font-normal" />
         </label>
       </div>
-      {days > 0 && (
-        <p className="text-sm text-white/70">
-          {days} {days === 1 ? "día" : "días"} × {qty} → <strong className="text-white">{formatCOP(days * qty * pricePerDay)}</strong>
-        </p>
-      )}
-      <button
-        className={btn}
-        disabled={days < 1}
-        onClick={() => {
-          addItem({ kind: "rental", productId, quantity: qty, startDate: start, endDate: end });
-          setAdded(true);
-        }}
-      >
-        Reservar fechas
+      <p className="flex min-h-7 items-baseline justify-between">
+        {days > 0 ? <><span>{days} {days === 1 ? "día" : "días"}</span><strong className="text-xl tabular-nums">{formatCOP(days * pricePerDay)}</strong></> : <span className="text-muted">Elige las fechas para ver el total.</span>}
+      </p>
+      <button className="btn btn-main w-full" disabled={days < 1 || added} onClick={() => { addItem({ kind: "rental", productId, quantity: 1, startDate: start, endDate: end }); setAdded(true); }}>
+        Reservar estas fechas
       </button>
-      <p className="text-xs text-white/40">La disponibilidad se confirma por nuestro equipo antes del evento.</p>
-      {added && <Added />}
+      <Added show={added} />
+      <p className="text-sm text-muted">Primero confirmamos que el equipo esté libre en esas fechas. Después pagas.</p>
     </div>
   );
 }

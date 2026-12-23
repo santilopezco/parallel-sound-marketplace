@@ -46,10 +46,13 @@ export const LINE_ORDER: BusinessLine[] = ["equipos", "sonidos", "alquiler", "se
 
 const PS = "parallel-sound";
 
-const PRODUCTS: Product[] = [
+export const PRODUCTS: Product[] = [
   // ───────────── EQUIPOS E INSTRUMENTOS ─────────────
   {
     id: "eq-001",
+    rentalSlug: "alquiler-consola-sq-5",
+    complements: ["shure-sm58", "sennheiser-adp-uhf", "capacitacion-tecnica", "instalacion-sistemas-sonido"],
+    art: "console",
     slug: "allen-heath-sq-5",
     line: "equipos",
     name: "Consola digital Allen & Heath SQ-5",
@@ -67,6 +70,8 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "eq-002",
+    complements: ["shure-sm58", "capacitacion-tecnica", "worship-keys-pads", "instalacion-sistemas-sonido"],
+    art: "compact",
     slug: "allen-heath-cq-18t",
     line: "equipos",
     name: "Mezcladora digital Allen & Heath CQ-18T",
@@ -84,6 +89,9 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "eq-003",
+    rentalSlug: "alquiler-kit-microfonos-inalambricos",
+    complements: ["shure-sm58", "allen-heath-sq-5", "alquiler-kit-microfonos-inalambricos", "instalacion-sistemas-sonido"],
+    art: "antenna",
     slug: "sennheiser-adp-uhf",
     line: "equipos",
     name: "Antena direccional Sennheiser ADP UHF",
@@ -93,7 +101,6 @@ const PRODUCTS: Product[] = [
     summary: "Antena pasiva direccional 470–1075 MHz para sistemas inalámbricos.",
     description:
       "Mejora la recepción de tus sistemas inalámbricos en escenarios grandes. Rango de frecuencia de 470 a 1075 MHz, ángulo de apertura típico de 100° y ganancia típica de 5 dBi.",
-    image: "/img/store_asset.png",
     specs: { Frecuencia: "470–1075 MHz", "Ángulo de apertura": "100°", Ganancia: "5 dBi", Referencia: "508863" },
     stock: 6,
     tags: ["inalámbrico", "antena"],
@@ -102,6 +109,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "eq-004",
+    art: "headphones",
     slug: "sennheiser-momentum-4",
     line: "equipos",
     name: "Audífonos Sennheiser Momentum 4 Wireless",
@@ -111,7 +119,6 @@ const PRODUCTS: Product[] = [
     summary: "Cancelación de ruido adaptativa y hasta 60 horas de batería.",
     description:
       "Sonido característico de Sennheiser con cancelación de ruido adaptativa, 60 horas de autonomía y ajuste cómodo para largas jornadas.",
-    image: "/img/sennheiser_2048x-A85M3EMZQnsv0gng.webp",
     specs: { Batería: "Hasta 60 h", Conectividad: "Bluetooth 5.2", ANC: "Adaptativa" },
     stock: 8,
     tags: ["audífonos"],
@@ -119,6 +126,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "eq-005",
+    art: "mic",
     slug: "shure-sm58",
     line: "equipos",
     name: "Micrófono Shure SM58",
@@ -135,6 +143,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "eq-006",
+    art: "drums",
     slug: "roland-td-07kv",
     line: "equipos",
     name: "Batería electrónica Roland TD-07KV",
@@ -151,6 +160,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "eq-007",
+    art: "guitar",
     slug: "yamaha-pacifica-112v",
     line: "equipos",
     name: "Guitarra eléctrica Yamaha Pacifica 112V",
@@ -169,6 +179,7 @@ const PRODUCTS: Product[] = [
   // ───────────── SONIDOS DIGITALES ─────────────
   {
     id: "sn-001",
+    art: "cover",
     slug: "urbano-latino-vol-1",
     line: "sonidos",
     name: "Urbano Latino Vol. 1 – Drum Kit",
@@ -177,7 +188,6 @@ const PRODUCTS: Product[] = [
     summary: "+250 one-shots y loops de reggaetón, dembow y afrobeat.",
     description:
       "Kicks, snares, percusiones, 808s y loops listos para usar, procesados en nuestra productora. Licencia libre de regalías para tus lanzamientos.",
-    image: "/img/homepage_3-dJo0G157rqs9OOXM.png",
     previewUrl: "/audio/demo-1.wav",
     specs: { Formato: "WAV 24-bit / 48 kHz", Archivos: "250+", BPM: "90–100", Licencia: "Libre de regalías" },
     tags: ["reggaetón", "drums", "808"],
@@ -186,6 +196,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "sn-002",
+    art: "cover",
     slug: "worship-keys-pads",
     line: "sonidos",
     name: "Worship Keys & Pads",
@@ -194,7 +205,6 @@ const PRODUCTS: Product[] = [
     summary: "Pads atmosféricos en las 12 tonalidades para alabanza en vivo.",
     description:
       "Colchones de sonido para tocar en vivo o producir. Incluye versiones para Ableton Live, MainStage y archivos WAV en las 12 tonalidades.",
-    image: "/img/homepage_4-A3Q4EzOn8KSJenwr.png",
     previewUrl: "/audio/demo-2.wav",
     specs: { Formato: "WAV + Ableton + MainStage", Tonalidades: "12", Licencia: "Libre de regalías" },
     tags: ["pads", "iglesia", "ambient"],
@@ -203,6 +213,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "sn-003",
+    art: "cover",
     slug: "cinematic-textures",
     line: "sonidos",
     name: "Cinematic Textures",
@@ -211,7 +222,6 @@ const PRODUCTS: Product[] = [
     summary: "Impactos, risers y texturas para cine, publicidad y contenido.",
     description:
       "Una librería de diseño sonoro con más de 300 sonidos: hits, whooshes, risers, drones y texturas orgánicas grabadas en estudio.",
-    image: "/img/homepage_5-mv0Xxv23QES0VlN9.png",
     previewUrl: "/audio/demo-3.wav",
     specs: { Formato: "WAV 24-bit / 96 kHz", Archivos: "300+", Licencia: "Libre de regalías" },
     tags: ["cine", "sfx"],
@@ -219,6 +229,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "sn-004",
+    art: "cover",
     slug: "beat-medellin-nights",
     line: "sonidos",
     name: "Beat \"Medellín Nights\" – Licencia exclusiva",
@@ -227,7 +238,6 @@ const PRODUCTS: Product[] = [
     summary: "Beat original con stems. Licencia exclusiva: solo un comprador.",
     description:
       "Instrumental original de nuestra productora con stems separados (WAV). Con la licencia exclusiva el beat se retira del catálogo tras la compra.",
-    image: "/img/homepage_6-YZ9pnJxPNKHz4y12.png",
     previewUrl: "/audio/demo-4.wav",
     specs: { BPM: "96", Tonalidad: "La menor", Entrega: "Stems WAV + MP3", Licencia: "Exclusiva" },
     tags: ["beat", "exclusivo"],
@@ -237,6 +247,8 @@ const PRODUCTS: Product[] = [
   // ───────────── ALQUILER ─────────────
   {
     id: "al-001",
+    capacity: 800,
+    art: "linearray",
     slug: "alquiler-sistema-line-array",
     line: "alquiler",
     name: "Sistema line array para eventos",
@@ -244,7 +256,7 @@ const PRODUCTS: Product[] = [
     price: 1_800_000,
     summary: "Hasta 800 personas. Incluye 8 cajas, 4 subwoofers y procesamiento.",
     description:
-      "Sistema de refuerzo sonoro para conciertos, congresos y eventos al aire libre. Incluye transporte en Bogotá, montaje y técnico de sistema.",
+      "Sistema de refuerzo sonoro para conciertos, congresos y eventos al aire libre. Incluye montaje y técnico de sistema. El transporte se cotiza según la ciudad.",
     specs: { Capacidad: "Hasta 800 personas", Incluye: "8 cajas + 4 subs + DSP", Técnico: "Incluido" },
     tags: ["evento", "concierto"],
     featured: true,
@@ -252,6 +264,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "al-002",
+    art: "console",
     slug: "alquiler-consola-sq-5",
     line: "alquiler",
     name: "Consola Allen & Heath SQ-5 (alquiler)",
@@ -266,6 +279,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "al-003",
+    art: "wireless",
     slug: "alquiler-kit-microfonos-inalambricos",
     line: "alquiler",
     name: "Kit 4 micrófonos inalámbricos Sennheiser",
@@ -280,9 +294,11 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "al-004",
+    capacity: 200,
+    art: "pa",
     slug: "alquiler-paquete-iglesia",
     line: "alquiler",
-    name: "Paquete de sonido para iglesia / evento pequeño",
+    name: "Paquete para iglesias y eventos pequeños",
     category: "Paquetes",
     price: 450_000,
     summary: "Hasta 200 personas: 2 cabinas, 1 sub, consola y 4 micrófonos.",
@@ -291,10 +307,26 @@ const PRODUCTS: Product[] = [
     tags: ["iglesia", "evento"],
     vendorId: PS,
   },
+  {
+    id: "al-005",
+    art: "pa",
+    capacity: 80,
+    slug: "alquiler-paquete-reunion",
+    line: "alquiler",
+    name: "Paquete para reuniones",
+    category: "Paquetes",
+    price: 220_000,
+    summary: "Hasta 80 personas: 2 cabinas, mezcladora y 2 micrófonos.",
+    description: "Para charlas, celebraciones y reuniones en salones pequeños. Se conecta a tu computador o celular para poner música.",
+    specs: { Capacidad: "Hasta 80 personas", Incluye: "2 cabinas, mezcladora, 2 mics" },
+    tags: ["reunión", "evento"],
+    vendorId: PS,
+  },
 
   // ───────────── SERVICIOS ─────────────
   {
     id: "sv-001",
+    art: "acoustic",
     slug: "diseno-acustico",
     line: "servicios",
     name: "Diseño y tratamiento acústico",
@@ -309,6 +341,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "sv-002",
+    art: "rack",
     slug: "instalacion-sistemas-sonido",
     line: "servicios",
     name: "Instalación e integración de sistemas",
@@ -322,6 +355,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "sv-003",
+    art: "training",
     slug: "capacitacion-tecnica",
     line: "servicios",
     name: "Capacitación para técnicos y voluntarios",
@@ -335,6 +369,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "sv-004",
+    art: "studio",
     slug: "produccion-musical",
     line: "servicios",
     name: "Producción musical y grabación",
@@ -343,7 +378,6 @@ const PRODUCTS: Product[] = [
     summary: "Producción, grabación, mezcla y masterización en nuestra productora.",
     description:
       "Desde la preproducción hasta el master final. Grabamos bandas, solistas y ministerios de alabanza con equipos de alta gama.",
-    image: "/img/homepage_8-AVLXDq03EjcqqPKr.png",
     tags: ["productora", "grabación"],
     featured: true,
     vendorId: PS,
@@ -377,7 +411,7 @@ export function priceCart(items: CartItem[]): { total: number; valid: boolean } 
   let total = 0;
   for (const item of items) {
     const product = getProductByIdSync(item.productId);
-    if (!product || product.line === "servicios" || item.quantity < 1) return { total: 0, valid: false };
+    if (!product || product.line === "servicios" || !Number.isInteger(item.quantity) || item.quantity < 1) return { total: 0, valid: false };
     if (item.kind === "rental") {
       if (product.line !== "alquiler") return { total: 0, valid: false };
       const days = rentalDays(item.startDate, item.endDate);

@@ -8,6 +8,10 @@ import { wompiCheckoutUrl, wompiIntegritySignature } from "@/lib/wompi";
  * Fase 3: guardar el pedido en Supabase con estado "pending" antes de redirigir.
  */
 export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_PAYMENTS !== "on") {
+    return Response.json({ error: "El pago en línea aún no está disponible" }, { status: 503 });
+  }
+
   let body: { items?: CartItem[]; email?: string };
   try {
     body = await request.json();
@@ -27,7 +31,7 @@ export async function POST(request: Request) {
 
   if (!publicKey || !integritySecret) {
     return Response.json(
-      { error: "Pagos aún no configurados. Agrega WOMPI_PUBLIC_KEY y WOMPI_INTEGRITY_SECRET en .env.local" },
+      { error: "El pago en línea aún no está disponible" },
       { status: 503 },
     );
   }

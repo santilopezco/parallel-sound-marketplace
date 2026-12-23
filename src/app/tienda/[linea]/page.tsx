@@ -1,50 +1,36 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import Link from "next/link";
 import { CatalogBrowser } from "@/components/catalog-browser";
+import { LINE_BG } from "@/components/gear-art";
 import { BUSINESS_LINES, getProducts } from "@/lib/catalog";
 import type { BusinessLine } from "@/lib/types";
 
 // Servicios tiene su propia página (/servicios).
-const SHOP_LINES = ["equipos", "sonidos", "alquiler"] as const satisfies BusinessLine[];
-
-function isShopLine(v: string): v is (typeof SHOP_LINES)[number] {
-  return (SHOP_LINES as readonly string[]).includes(v);
-}
-
+export const dynamicParams = false;
 export function generateStaticParams() {
-  return SHOP_LINES.map((linea) => ({ linea }));
+  return [{ linea: "equipos" }, { linea: "sonidos" }, { linea: "alquiler" }];
 }
 
-export async function generateMetadata({ params }: PageProps<"/tienda/[linea]">): Promise<Metadata> {
-  const { linea } = await params;
-  if (!isShopLine(linea)) return {};
-  return { title: BUSINESS_LINES[linea].label, description: BUSINESS_LINES[linea].description };
+type Props = { params: Promise<{ linea: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const info = BUSINESS_LINES[(await params).linea as BusinessLine];
+  return { title: info.label, description: info.description };
 }
 
-export default function LineaPage({ params }: PageProps<"/tienda/[linea]">) {
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white/5" />}>
-        <LineaContent params={params} />
-      </Suspense>
-    </div>
-  );
-}
-
-async function LineaContent({ params }: Pick<PageProps<"/tienda/[linea]">, "params">) {
-  const { linea } = await params;
-  if (!isShopLine(linea)) notFound();
+export default async function LineaPage({ params }: Props) {
+  const linea = (await params).linea as BusinessLine;
   const info = BUSINESS_LINES[linea];
-  const products = await getProducts(linea);
-
   return (
     <>
-      <h1 className="text-4xl font-bold">{info.label}</h1>
-      <p className="mt-2 max-w-2xl text-white/60">{info.description}</p>
-      <div className="mt-10">
-        <CatalogBrowser products={products} />
+      <div className={LINE_BG[linea]}>
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+          <h1 className="text-4xl sm:text-5xl">{info.label}</h1>
+          <p className="mt-3 max-w-2xl text-lg">{info.description}</p>
+          {linea !== "sonidos" && <Link href={`/contacto?necesito=${linea === "alquiler" ? "alquilar" : "comprar"}`} className="link mt-3 inline-block font-semibold">No sé cuál elegir, quiero asesoría</Link>}
+        </div>
       </div>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><CatalogBrowser products={await getProducts(linea)} /></div>
     </>
   );
 }

@@ -3,120 +3,90 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart-provider";
+import { GearArt } from "@/components/gear-art";
+import { SendBrief } from "@/components/send-brief";
 import { getProductByIdSync } from "@/lib/catalog";
 import { formatCOP, rentalDays } from "@/lib/format";
+import { PAYMENTS_ON } from "@/lib/site";
 
 export default function CarritoPage() {
   const { items, ready, updateQuantity, removeItem } = useCart();
   const [email, setEmail] = useState("");
-  const [checkingOut, setCheckingOut] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!ready) return <div className="mx-auto h-96 max-w-5xl animate-pulse px-4 py-16" />;
+  if (!ready) return <div className="h-[60vh]" />;
 
-  const lines = items.map((item, index) => {
+  const lines = items.flatMap((item, index) => {
     const product = getProductByIdSync(item.productId);
+    if (!product) return [];
     const days = item.kind === "rental" ? rentalDays(item.startDate, item.endDate) : 1;
-    const subtotal = product ? product.price * item.quantity * days : 0;
-    return { item, index, product, days, subtotal };
+    const detail = item.kind === "rental" ? `Alquiler del ${item.startDate} al ${item.endDate} (${days} ${days === 1 ? "día" : "días"})` : product.line === "sonidos" ? "Descarga digital" : product.category;
+    return [{ item, index, product, detail, subtotal: product.price * item.quantity * days }];
   });
   const total = lines.reduce((s, l) => s + l.subtotal, 0);
-  const hasRental = items.some((i) => i.kind === "rental");
+  const hasRental = lines.some((l) => l.item.kind === "rental");
+  const hasGear = lines.some((l) => l.product.line === "equipos");
 
-  async function checkout() {
-    setCheckingOut(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, email }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Error en el checkout");
-      window.location.href = data.checkoutUrl;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Error en el checkout");
-      setCheckingOut(false);
-    }
-  }
-
-  if (items.length === 0) {
+  if (!lines.length) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-        <h1 className="text-3xl font-bold">Tu carrito está vacío</h1>
-        <p className="mt-3 text-white/60">Explora equipos, sonidos y alquileres.</p>
-        <Link href="/tienda" className="mt-8 inline-block rounded-full bg-gradient-to-r from-rose-500 to-blue-600 px-8 py-3 font-semibold">
-          Ir a la tienda
-        </Link>
+      <div className="mx-auto max-w-3xl px-4 py-24">
+        <h1 className="text-4xl">Tu carrito está vacío</h1>
+        <p className="mt-3 text-lg text-muted">¿No sabes por dónde empezar? El asesor te recomienda un sistema según tu espacio.</p>
+        <div className="mt-7 flex flex-wrap gap-3"><Link href="/" className="btn btn-main">Usar el asesor</Link><Link href="/tienda" className="btn btn-line">Ver el catálogo</Link></div>
       </div>
     );
   }
 
+  const brief = ["Hola, quiero hacer este pedido:", ...lines.map((l) => `- ${l.item.quantity} x ${l.product.name}, ${l.detail}: ${formatCOP(l.subtotal)}`), `Total: ${formatCOP(total)}`].join("\n");
+
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, email }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      window.location.href = data.checkoutUrl;
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "No se pudo abrir el pago. Intenta de nuevo.");
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px]">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_22rem]">
       <div>
-        <h1 className="text-3xl font-bold">Carrito</h1>
-        <ul className="mt-8 divide-y divide-white/10 rounded-2xl border border-white/10">
-          {lines.map(({ item, index, product, days, subtotal }) => (
-            <li key={index} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
-              <div className="flex-1">
-                <Link href={product ? `/producto/${product.slug}` : "#"} className="font-semibold hover:text-rose-300">
-                  {product?.name ?? "Producto no disponible"}
-                </Link>
-                <p className="text-sm text-white/50">
-                  {item.kind === "rental"
-                    ? `Alquiler: ${item.startDate} → ${item.endDate} (${days} ${days === 1 ? "día" : "días"})`
-                    : product?.line === "sonidos"
-                      ? "Descarga digital"
-                      : product?.category}
-                </p>
+        <h1 className="text-4xl">Carrito</h1>
+        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-xl bg-white">
+          {lines.map(({ item, index, product, detail, subtotal }) => (
+            <li key={index} className="grid grid-cols-[4.5rem_1fr] gap-4 p-4 sm:grid-cols-[5.5rem_1fr_auto]">
+              <GearArt product={product} className="aspect-square self-start rounded-md" />
+              <div>
+                <Link href={`/producto/${product.slug}`} className="font-semibold hover:underline">{product.name}</Link>
+                <p className="text-[0.95rem] text-muted">{detail}</p>
+                <div className="mt-2 flex items-center gap-4">
+                  {product.line === "equipos" && <input type="number" min={1} max={product.stock} value={item.quantity} aria-label={`Cantidad de ${product.name}`} onChange={(e) => updateQuantity(index, Math.min(product.stock ?? 99, Math.floor(Number(e.target.value)) || 1))} className="field !min-h-10 !w-20" />}
+                  <button onClick={() => removeItem(index)} aria-label={`Quitar ${product.name}`} className="link min-h-10 text-[0.95rem]">Quitar</button>
+                </div>
               </div>
-              {product?.line !== "sonidos" && (
-                <input
-                  type="number"
-                  min={1}
-                  value={item.quantity}
-                  onChange={(e) => updateQuantity(index, Number(e.target.value) || 1)}
-                  className="w-20 rounded-lg border border-white/15 bg-black px-3 py-2"
-                  aria-label="Cantidad"
-                />
-              )}
-              <p className="w-36 text-right font-semibold">{formatCOP(subtotal)}</p>
-              <button onClick={() => removeItem(index)} className="text-sm text-white/40 hover:text-rose-400" aria-label="Eliminar">
-                ✕
-              </button>
+              <p className="col-start-2 text-lg font-bold tabular-nums sm:col-start-auto">{formatCOP(subtotal)}</p>
             </li>
           ))}
         </ul>
       </div>
-
-      <aside className="h-fit space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 lg:mt-16">
-        <div className="flex justify-between text-lg">
-          <span>Total</span>
-          <strong>{formatCOP(total)}</strong>
-        </div>
-        <p className="text-xs text-white/40">
-          IVA incluido. {hasRental ? "Los alquileres quedan sujetos a confirmación de disponibilidad. " : ""}
-          El envío de equipos se calcula al confirmar el pedido.
-        </p>
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Tu correo (para el recibo y las descargas)"
-          className="w-full rounded-lg border border-white/15 bg-black px-4 py-3"
-        />
-        <button
-          onClick={checkout}
-          disabled={checkingOut || !/^\S+@\S+\.\S+$/.test(email)}
-          className="w-full rounded-full bg-gradient-to-r from-rose-500 to-blue-600 py-3 font-semibold disabled:opacity-40"
-        >
-          {checkingOut ? "Redirigiendo…" : "Pagar con Wompi"}
-        </button>
-        <p className="text-center text-xs text-white/40">PSE · Tarjetas · Nequi · Bancolombia</p>
-        {error && <p className="text-sm text-rose-400">{error}</p>}
+      <aside className="space-y-4 self-start rounded-xl bg-white p-6 lg:sticky lg:top-24 lg:mt-16">
+        <p className="flex items-baseline justify-between">Total <strong className="wide text-2xl tabular-nums">{formatCOP(total)}</strong></p>
+        {hasGear && <p className="text-sm text-muted">El envío se cotiza según tu ciudad.</p>}
+        {hasRental && <p className="text-sm text-muted">Confirmamos las fechas del alquiler antes de cobrarte.</p>}
+        {PAYMENTS_ON && !hasRental ? (
+          <form onSubmit={pay} className="space-y-3">
+            <label className="grid gap-1.5 font-semibold">Correo para el recibo<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field font-normal" /></label>
+            <button disabled={busy} className="btn btn-main w-full">{busy ? "Abriendo el pago…" : "Pagar"}</button>
+            {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+          </form>
+        ) : <SendBrief text={brief} label="Enviar pedido" />}
       </aside>
     </div>
   );

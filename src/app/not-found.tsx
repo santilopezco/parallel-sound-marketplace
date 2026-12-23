@@ -2,12 +2,10 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-32 text-center">
-      <p className="font-mono text-rose-300">404</p>
-      <h1 className="mt-2 text-3xl font-bold">Esta página no existe</h1>
-      <Link href="/tienda" className="mt-8 inline-block rounded-full border border-white/30 px-8 py-3 font-semibold hover:border-white">
-        Ir a la tienda
-      </Link>
+    <div className="mx-auto max-w-3xl px-4 py-24">
+      <h1 className="text-4xl">Esta página no existe</h1>
+      <p className="mt-3 text-lg text-muted">Puede que el producto ya no esté o que el enlace tenga un error.</p>
+      <Link href="/tienda" className="btn btn-main mt-7">Ver el catálogo</Link>
     </div>
   );
 }

@@ -1,38 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
+import { IS_DEMO } from "@/lib/site";
 import { CartButton } from "./cart-button";
 
 const NAV = [
-  { href: "/tienda", label: "Tienda" },
+  { href: "/tienda/equipos", label: "Comprar" },
+  { href: "/tienda/alquiler", label: "Alquilar" },
+  { href: "/servicios", label: "Instalar" },
   { href: "/tienda/sonidos", label: "Sonidos" },
-  { href: "/tienda/alquiler", label: "Alquiler" },
-  { href: "/servicios", label: "Servicios" },
-  { href: "/contacto", label: "Contacto" },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-black/70 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2" aria-label="Parallel Sound – inicio">
-          <Image src="/img/ps-YBgjBpNxkLcB1ngO.png" alt="Parallel Sound" width={120} height={68} className="h-10 w-auto" priority />
-        </Link>
-        <nav className="hidden items-center gap-6 text-sm text-white/70 md:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="transition hover:text-white">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <CartButton />
-      </div>
-      <nav className="flex gap-4 overflow-x-auto border-t border-white/5 px-4 py-2 text-sm text-white/70 md:hidden">
-        {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className="shrink-0 hover:text-white">
-            {n.label}
+    <>
+      {IS_DEMO && <p className="bg-signal px-4 py-1.5 text-center text-sm font-semibold">Versión de muestra. Productos, precios y existencias son ejemplos.</p>}
+      <header className="on-ink sticky top-0 z-40 bg-ink text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 px-4 sm:px-6">
+          <Link href="/" className="py-2" aria-label="Parallel Sound, inicio">
+            <Image src="/img/logo.webp" alt="" width={259} height={240} className="h-12 w-auto" priority />
           </Link>
-        ))}
-      </nav>
-    </header>
+          <nav aria-label="Principal" className="order-last -mx-4 flex w-[calc(100%+2rem)] justify-between border-t border-ink-2 px-4 md:order-none md:mx-0 md:w-auto md:justify-start md:gap-7 md:border-0 md:px-0">
+            {NAV.map((n) => <Link key={n.href} href={n.href} className="flex min-h-11 items-center font-semibold hover:underline hover:underline-offset-8">{n.label}</Link>)}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <CartButton />
+            <Link href="/contacto" className="btn btn-main !min-h-11 !px-4">Pedir asesoría</Link>
+          </div>
+        </div>
+      </header>
+    </>
   );
 }

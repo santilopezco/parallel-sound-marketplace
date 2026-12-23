@@ -1,37 +1,21 @@
 import Link from "next/link";
 
+const LINKS = [
+  ["/tienda/equipos", "Equipos e instrumentos"], ["/tienda/alquiler", "Alquiler"], ["/tienda/sonidos", "Sonidos digitales"],
+  ["/servicios", "Servicios profesionales"], ["/contacto", "Contacto"],
+];
+
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-white/10 bg-black">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <p className="text-lg font-semibold">Parallel Sound</p>
-          <p className="mt-2 max-w-md text-sm text-white/60">
-            &ldquo;No vendemos equipos. Creamos experiencias sonoras memorables.&rdquo; Venta, alquiler,
-            sonidos digitales y servicios profesionales de audio en Colombia.
-          </p>
-        </div>
+    <footer className="on-ink bg-ink text-white">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[2fr_1fr]">
         <div>
-          <p className="text-sm font-semibold text-white/80">Tienda</p>
-          <ul className="mt-3 space-y-2 text-sm text-white/60">
-            <li><Link href="/tienda/equipos" className="hover:text-white">Equipos e instrumentos</Link></li>
-            <li><Link href="/tienda/sonidos" className="hover:text-white">Sonidos digitales</Link></li>
-            <li><Link href="/tienda/alquiler" className="hover:text-white">Alquiler</Link></li>
-            <li><Link href="/servicios" className="hover:text-white">Servicios</Link></li>
-          </ul>
+          <p className="wide max-w-2xl text-3xl sm:text-4xl">No vendemos equipos. Creamos experiencias sonoras memorables.</p>
+          <Link href="/contacto" className="btn btn-main mt-8">Pedir asesoría</Link>
         </div>
-        <div>
-          <p className="text-sm font-semibold text-white/80">Empresa</p>
-          <ul className="mt-3 space-y-2 text-sm text-white/60">
-            <li><Link href="/contacto" className="hover:text-white">Contacto</Link></li>
-            <li><span>Términos y condiciones (pendiente)</span></li>
-            <li><span>Política de datos – Ley 1581 (pendiente)</span></li>
-          </ul>
-        </div>
+        <ul>{LINKS.map(([href, label]) => <li key={href}><Link href={href} className="inline-flex min-h-10 items-center text-haze hover:text-white hover:underline">{label}</Link></li>)}</ul>
       </div>
-      <p className="border-t border-white/5 py-6 text-center text-xs text-white/40">
-        © Parallel Sound · paralellsound.com
-      </p>
+      <p className="mx-auto max-w-7xl px-4 pb-8 text-sm text-haze sm:px-6">Parallel Sound, Colombia</p>
     </footer>
   );
 }
